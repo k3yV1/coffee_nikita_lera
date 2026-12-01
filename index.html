@@ -156,6 +156,11 @@
       outline-offset: 4px;
     }
 
+    button:disabled {
+      cursor: default;
+      opacity: .85;
+    }
+
     .yes {
       background: #d9ead1;
       box-shadow: 3px 4px 0 #84967a;
@@ -238,6 +243,7 @@
 
   <script>
     const noButton = document.querySelector("#noButton");
+    const yesButton = document.querySelector("#yesButton");
     const answer = document.querySelector("#answer");
 
     async function sendAnswer(choice) {
@@ -250,19 +256,30 @@
         if (!response.ok) throw new Error(`Сервер ответил с кодом ${response.status}`);
       } catch (error) {
         console.error("Не удалось отправить ответ в Telegram:", error);
-        answer.textContent = "Не удалось отправить уведомление. Попробуйте ещё раз.";
+        answer.textContent += " Уведомление в Telegram не отправилось.";
       }
     }
 
-    noButton.addEventListener("click", () => {
+    function dismissNoButton() {
+      if (noButton.disabled) return;
+      noButton.disabled = true;
       noButton.classList.add("is-hiding");
       window.setTimeout(() => {
         noButton.hidden = true;
       }, 300);
+    }
+
+    noButton.addEventListener("click", () => {
+      answer.textContent = "Выбор не сделан!";
+      dismissNoButton();
       sendAnswer("Нет");
     });
 
-    document.querySelector("#yesButton").addEventListener("click", () => {
+    yesButton.addEventListener("click", () => {
+      answer.textContent = "Принято, мы с Вами свяжемся! ☕ ";
+      yesButton.textContent = "Договорились! ☕";
+      yesButton.disabled = true;
+      dismissNoButton();
       sendAnswer("Да");
     });
   </script>
