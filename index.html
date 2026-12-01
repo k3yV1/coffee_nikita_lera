@@ -242,7 +242,6 @@
     let lastNoAttemptAt = 0;
 
     async function sendAnswer(choice) {
-      answer.textContent = "Отправляю ответ...";
       try {
         const response = await fetch("/api/answer", {
           method: "POST",
