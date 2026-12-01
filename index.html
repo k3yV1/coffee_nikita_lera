@@ -197,6 +197,14 @@
       font-weight: 700;
     }
 
+    .answer.is-no {
+      color: #b24740;
+    }
+
+    .answer.is-yes {
+      color: #6f8b61;
+    }
+
     @keyframes drift {
       to { transform: translateY(-5px) rotate(3deg); }
     }
@@ -270,12 +278,16 @@
     }
 
     noButton.addEventListener("click", () => {
-      answer.textContent = "Выбор не сделан!";
+      answer.classList.remove("is-yes");
+      answer.classList.add("is-no");
+      answer.textContent = "✕ Выбор не сделан!";
       dismissNoButton();
       sendAnswer("Нет");
     });
 
     yesButton.addEventListener("click", () => {
+      answer.classList.remove("is-no");
+      answer.classList.add("is-yes");
       answer.textContent = "Принято, мы с Вами свяжемся! ☕ ";
       yesButton.textContent = "Договорились! ☕";
       yesButton.disabled = true;
