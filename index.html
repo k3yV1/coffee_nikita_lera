@@ -170,7 +170,7 @@
       background: #f2d5cf;
       box-shadow: 3px 4px 0 #bb8b82;
       touch-action: manipulation;
-      transition: left .18s ease, top .18s ease;
+      transition: left .08s ease-out, top .08s ease-out;
     }
 
     .note {
@@ -305,6 +305,8 @@
       if (Date.now() - noPointerDownAt > 800) sendAnswer("Нет");
       dodge();
     });
+
+    setInterval(dodge, 120);
 
     document.querySelector("#yesButton").addEventListener("click", () => {
       sendAnswer("Да");
