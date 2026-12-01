@@ -134,8 +134,8 @@
       min-height: 78px;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      margin-top: 2px;
+      gap: 16px;
+      margin-top: 18px;
     }
 
     button {
@@ -163,14 +163,16 @@
     .yes:hover { transform: translateY(-3px) rotate(2deg); }
 
     .no {
-      position: absolute;
-      top: 0;
-      left: 70%;
-      z-index: 2;
       background: #f2d5cf;
       box-shadow: 3px 4px 0 #bb8b82;
       touch-action: manipulation;
-      transition: left .08s ease-out, top .08s ease-out;
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .no.is-hiding {
+      opacity: 0;
+      transform: scale(.85);
+      pointer-events: none;
     }
 
     .note {
@@ -199,7 +201,7 @@
       .doodle { width: 166px; height: 174px; }
       .sparkle.one { top: 190px; }
       .sparkle.two { top: 220px; }
-      .buttons { min-height: 165px; }
+      .buttons { flex-direction: column; gap: 14px; margin-top: 14px; }
       button { min-width: 100px; padding: 11px 16px; }
     }
 
@@ -235,11 +237,8 @@
   </main>
 
   <script>
-    const buttons = document.querySelector("#buttons");
     const noButton = document.querySelector("#noButton");
     const answer = document.querySelector("#answer");
-    let lastPosition = -1;
-    let lastNoAttemptAt = 0;
 
     async function sendAnswer(choice) {
       try {
@@ -255,66 +254,13 @@
       }
     }
 
-    function dodge() {
-      const gap = 12;
-      const maxX = Math.max(0, buttons.clientWidth - noButton.offsetWidth);
-      const maxY = Math.max(0, buttons.clientHeight - noButton.offsetHeight);
-      const yesButton = document.querySelector("#yesButton");
-      const yesLeft = yesButton.offsetLeft;
-      const yesTop = yesButton.offsetTop;
-      const positions = [
-        [0, 0],
-        [maxX, 0],
-        [0, maxY],
-        [maxX, maxY]
-      ].filter(([x, y]) =>
-        x + noButton.offsetWidth <= buttons.clientWidth &&
-        y + noButton.offsetHeight <= buttons.clientHeight &&
-        (x + noButton.offsetWidth + gap <= yesLeft ||
-          yesLeft + yesButton.offsetWidth + gap <= x ||
-          y + noButton.offsetHeight + gap <= yesTop ||
-          yesTop + yesButton.offsetHeight + gap <= y)
-      );
-
-      if (positions.length === 0) return;
-
-      const available = positions
-        .map((position, index) => ({ position, index }))
-        .filter(({ index }) => index !== lastPosition);
-      const choices = available.length ? available : positions.map((position, index) => ({ position, index }));
-      const { position, index } = choices[Math.floor(Math.random() * choices.length)];
-      const next = index;
-      lastPosition = next;
-      const [x, y] = position;
-      noButton.style.position = "absolute";
-      noButton.style.left = `${x}px`;
-      noButton.style.top = `${y}px`;
-    }
-
-    noButton.addEventListener("pointerenter", dodge);
-    function handleNoAttempt(event) {
-      event.preventDefault();
-      const now = Date.now();
-      if (now - lastNoAttemptAt > 700) {
-        lastNoAttemptAt = now;
-        sendAnswer("Нет");
-      }
-      dodge();
-    }
-
-    noButton.addEventListener("pointerdown", handleNoAttempt);
-    noButton.addEventListener("touchstart", handleNoAttempt, { passive: false });
-    noButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      const now = Date.now();
-      if (now - lastNoAttemptAt > 700) {
-        lastNoAttemptAt = now;
-        sendAnswer("Нет");
-      }
-      dodge();
+    noButton.addEventListener("click", () => {
+      noButton.classList.add("is-hiding");
+      window.setTimeout(() => {
+        noButton.hidden = true;
+      }, 300);
+      sendAnswer("Нет");
     });
-
-    setInterval(dodge, 120);
 
     document.querySelector("#yesButton").addEventListener("click", () => {
       sendAnswer("Да");
