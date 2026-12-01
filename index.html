@@ -239,7 +239,7 @@
     const noButton = document.querySelector("#noButton");
     const answer = document.querySelector("#answer");
     let lastPosition = -1;
-    let noPointerDownAt = 0;
+    let lastNoAttemptAt = 0;
 
     async function sendAnswer(choice) {
       answer.textContent = "Отправляю ответ...";
@@ -250,7 +250,6 @@
           body: JSON.stringify({ choice })
         });
         if (!response.ok) throw new Error(`Сервер ответил с кодом ${response.status}`);
-        answer.textContent = "Ответ отправлен в Telegram ☕";
       } catch (error) {
         console.error("Не удалось отправить ответ в Telegram:", error);
         answer.textContent = "Не удалось отправить уведомление. Попробуйте ещё раз.";
@@ -294,15 +293,25 @@
     }
 
     noButton.addEventListener("pointerenter", dodge);
-    noButton.addEventListener("pointerdown", (event) => {
+    function handleNoAttempt(event) {
       event.preventDefault();
-      noPointerDownAt = Date.now();
-      sendAnswer("Нет");
+      const now = Date.now();
+      if (now - lastNoAttemptAt > 700) {
+        lastNoAttemptAt = now;
+        sendAnswer("Нет");
+      }
       dodge();
-    });
+    }
+
+    noButton.addEventListener("pointerdown", handleNoAttempt);
+    noButton.addEventListener("touchstart", handleNoAttempt, { passive: false });
     noButton.addEventListener("click", (event) => {
       event.preventDefault();
-      if (Date.now() - noPointerDownAt > 800) sendAnswer("Нет");
+      const now = Date.now();
+      if (now - lastNoAttemptAt > 700) {
+        lastNoAttemptAt = now;
+        sendAnswer("Нет");
+      }
       dodge();
     });
 
